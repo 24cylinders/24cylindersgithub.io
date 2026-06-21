@@ -1,0 +1,1848 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>서정 아카이브 — 한국문학 서정적 갈래 DB</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;500;700&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1C1C2A;
+    --ink-soft: #3A3A50;
+    --paper: #F5F0E8;
+    --paper-dark: #EDE7D9;
+    --paper-mid: #F9F6F0;
+    --blue: #4A7B9D;
+    --blue-light: #6A9BBD;
+    --blue-dark: #2E5A78;
+    --red: #C85A3C;
+    --red-light: #E07A5A;
+    --gold: #B89A5A;
+    --muted: #8A8A9A;
+    --border: #D8D0C0;
+    --white: #FDFBF7;
+    --shadow: 0 2px 16px rgba(28,28,42,0.10);
+    --shadow-hover: 0 8px 32px rgba(28,28,42,0.18);
+    --radius: 4px;
+    --transition: 0.22s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Noto Serif KR', 'Malgun Gothic', serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+    font-size: 15px;
+    line-height: 1.7;
+  }
+
+  /* ── 헤더 ── */
+  header {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 0 2rem;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.25);
+  }
+  .header-inner {
+    max-width: 1280px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 60px;
+  }
+  .logo {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .logo-ko {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--paper);
+    letter-spacing: 0.05em;
+  }
+  .logo-dot {
+    width: 6px; height: 6px;
+    background: var(--red);
+    border-radius: 50%;
+    display: inline-block;
+    margin: 0 2px 2px;
+  }
+  .logo-sub {
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 0.72rem;
+    color: var(--muted);
+    letter-spacing: 0.12em;
+  }
+  .header-nav {
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+  }
+  .nav-btn {
+    background: none;
+    border: none;
+    color: var(--paper);
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 0.85rem;
+    cursor: pointer;
+    padding: 0.3rem 0.6rem;
+    border-radius: var(--radius);
+    transition: background var(--transition);
+    letter-spacing: 0.03em;
+  }
+  .nav-btn:hover { background: rgba(255,255,255,0.10); }
+  .nav-btn.active { color: var(--gold); }
+  .nav-btn.saved-btn {
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    padding: 0.3rem 0.9rem;
+  }
+  .nav-btn.saved-btn:hover { background: var(--gold); color: var(--ink); }
+
+  /* ── 히어로 검색 ── */
+  .hero {
+    background: linear-gradient(160deg, var(--ink) 0%, #2A2A42 60%, #1A2A3A 100%);
+    padding: 3rem 2rem 2.4rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '詩';
+    position: absolute;
+    font-size: 18rem;
+    color: rgba(255,255,255,0.025);
+    top: -2rem; right: -1rem;
+    font-family: 'Noto Serif KR', serif;
+    pointer-events: none;
+    user-select: none;
+  }
+  .hero-title {
+    font-size: 1.6rem;
+    font-weight: 300;
+    color: var(--paper);
+    letter-spacing: 0.18em;
+    margin-bottom: 0.4rem;
+  }
+  .hero-title span { color: var(--gold); font-weight: 500; }
+  .hero-sub {
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 0.8rem;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    margin-bottom: 1.8rem;
+  }
+  .search-bar {
+    display: flex;
+    max-width: 640px;
+    margin: 0 auto 1.2rem;
+    background: var(--white);
+    border-radius: 2px;
+    overflow: hidden;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.3);
+  }
+  .search-bar input {
+    flex: 1;
+    padding: 0.85rem 1.2rem;
+    border: none;
+    outline: none;
+    font-family: 'Noto Serif KR', serif;
+    font-size: 0.95rem;
+    color: var(--ink);
+    background: transparent;
+  }
+  .search-bar input::placeholder { color: var(--muted); }
+  .search-bar button {
+    padding: 0.85rem 1.4rem;
+    background: var(--blue);
+    border: none;
+    color: white;
+    cursor: pointer;
+    font-size: 1rem;
+    transition: background var(--transition);
+  }
+  .search-bar button:hover { background: var(--blue-dark); }
+  .search-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    justify-content: center;
+  }
+  .search-tag {
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 0.75rem;
+    padding: 0.25rem 0.8rem;
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 20px;
+    color: rgba(255,255,255,0.7);
+    cursor: pointer;
+    transition: all var(--transition);
+    background: rgba(255,255,255,0.05);
+  }
+  .search-tag:hover { background: rgba(255,255,255,0.12); color: var(--paper); border-color: rgba(255,255,255,0.4); }
+
+  /* ── 메인 레이아웃 ── */
+  .main-wrap {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 2rem;
+    display: flex;
+    gap: 2rem;
+    align-items: flex-start;
+  }
+
+  /* ── 필터 사이드바 ── */
+  .sidebar {
+    width: 220px;
+    flex-shrink: 0;
+    position: sticky;
+    top: 80px;
+  }
+  .filter-section {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 1rem;
+    overflow: hidden;
+  }
+  .filter-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.7rem 1rem;
+    background: var(--paper-dark);
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    user-select: none;
+  }
+  .filter-header span {
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    color: var(--ink-soft);
+  }
+  .filter-header .arrow { color: var(--muted); font-size: 0.7rem; transition: transform var(--transition); }
+  .filter-header.collapsed .arrow { transform: rotate(-90deg); }
+  .filter-body { padding: 0.6rem 0.8rem; }
+  .filter-body.hidden { display: none; }
+  .filter-opt {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.3rem 0.2rem;
+    cursor: pointer;
+  }
+  .filter-opt input[type=checkbox] { accent-color: var(--blue); width: 14px; height: 14px; cursor: pointer; }
+  .filter-opt label {
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 0.8rem;
+    color: var(--ink-soft);
+    cursor: pointer;
+  }
+  .filter-opt:hover label { color: var(--blue); }
+  .sort-select {
+    width: 100%;
+    padding: 0.5rem 0.7rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 0.8rem;
+    color: var(--ink);
+    background: var(--white);
+    cursor: pointer;
+    outline: none;
+    margin: 0.2rem 0;
+  }
+  .sort-select:focus { border-color: var(--blue); }
+  .filter-clear {
+    width: 100%;
+    padding: 0.5rem;
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 0.78rem;
+    color: var(--muted);
+    cursor: pointer;
+    margin-top: 0.8rem;
+    transition: all var(--transition);
+  }
+  .filter-clear:hover { border-color: var(--red); color: var(--red); }
+
+  /* ── 콘텐츠 영역 ── */
+  .content { flex: 1; min-width: 0; }
+  .result-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.2rem;
+    padding-bottom: 0.8rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .result-count {
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+  .result-count strong { color: var(--ink); font-size: 1rem; }
+  .view-toggle {
+    display: flex;
+    gap: 0.3rem;
+  }
+  .view-btn {
+    padding: 0.3rem 0.55rem;
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    cursor: pointer;
+    color: var(--muted);
+    font-size: 0.85rem;
+    transition: all var(--transition);
+  }
+  .view-btn.active { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+
+  /* ── 작품 카드 그리드 ── */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.2rem; }
+  .list-view .grid { grid-template-columns: 1fr; }
+
+  .card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.3rem 1.2rem 1rem;
+    cursor: pointer;
+    transition: all var(--transition);
+    position: relative;
+    overflow: hidden;
+  }
+  .card::after {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--blue);
+    transform: scaleY(0);
+    transition: transform var(--transition);
+    transform-origin: bottom;
+  }
+  .card:hover {
+    box-shadow: var(--shadow-hover);
+    transform: translateY(-2px);
+    border-color: var(--blue-light);
+  }
+  .card:hover::after { transform: scaleY(1); }
+
+  .card-no {
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 0.7rem;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    margin-bottom: 0.4rem;
+  }
+  .card-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 0.25rem;
+    line-height: 1.4;
+  }
+  .card-author {
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 0.8rem;
+    color: var(--blue);
+    margin-bottom: 0.7rem;
+  }
+  .card-preview {
+    font-size: 0.82rem;
+    color: var(--muted);
+    line-height: 1.7;
+    margin-bottom: 0.8rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font-style: italic;
+  }
+  .card-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+    margin-bottom: 0.8rem;
+  }
+  .tag {
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 0.7rem;
+    padding: 0.15rem 0.6rem;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    background: var(--paper-mid);
+    cursor: pointer;
+    transition: all var(--transition);
+  }
+  .tag:hover { border-color: var(--blue); color: var(--blue); background: #EBF2F8; }
+  .tag.era { border-color: var(--gold); color: var(--gold); background: #FBF6EC; }
+  .card-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    padding-top: 0.6rem;
+    border-top: 1px solid var(--border);
+    opacity: 0;
+    transition: opacity var(--transition);
+  }
+  .card:hover .card-actions { opacity: 1; }
+  .card-btn {
+    padding: 0.3rem 0.7rem;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 0.72rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: none;
+    cursor: pointer;
+    transition: all var(--transition);
+    color: var(--ink-soft);
+  }
+  .card-btn:hover { background: var(--ink); color: var(--white); border-color: var(--ink); }
+  .card-btn.save-btn:hover { background: var(--gold); color: var(--white); border-color: var(--gold); }
+  .card-btn.saved { background: var(--gold); color: var(--white); border-color: var(--gold); opacity: 1 !important; }
+
+  /* 리스트 뷰 카드 */
+  .list-view .card {
+    display: flex;
+    align-items: flex-start;
+    gap: 1.2rem;
+    padding: 1rem 1.2rem;
+  }
+  .list-view .card-left { min-width: 180px; }
+  .list-view .card-center { flex: 1; }
+  .list-view .card-actions { opacity: 1; flex-direction: column; justify-content: flex-start; padding-top: 0; border-top: none; }
+
+  /* ── 모달 (작품 상세) ── */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(28,28,42,0.65);
+    z-index: 200;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 2rem 1rem;
+    overflow-y: auto;
+    backdrop-filter: blur(3px);
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--white);
+    width: 100%;
+    max-width: 700px;
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: 0 16px 64px rgba(0,0,0,0.35);
+    animation: slideUp 0.28s cubic-bezier(0.4,0,0.2,1);
+    margin: auto;
+  }
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .modal-header {
+    background: var(--ink);
+    padding: 1.4rem 1.6rem 1rem;
+    position: relative;
+  }
+  .modal-no { font-family: 'Noto Sans KR', sans-serif; font-size: 0.72rem; color: var(--muted); letter-spacing: 0.15em; margin-bottom: 0.3rem; }
+  .modal-title { font-size: 1.5rem; font-weight: 700; color: var(--paper); line-height: 1.3; margin-bottom: 0.4rem; }
+  .modal-author { font-family: 'Noto Sans KR', sans-serif; font-size: 0.88rem; color: var(--gold); }
+  .modal-close {
+    position: absolute;
+    top: 1rem; right: 1rem;
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 1.3rem;
+    cursor: pointer;
+    width: 32px; height: 32px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 50%;
+    transition: all var(--transition);
+  }
+  .modal-close:hover { background: rgba(255,255,255,0.1); color: var(--paper); }
+  .modal-body { padding: 1.4rem 1.6rem; }
+  .modal-text-section {
+    background: var(--paper-mid);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.2rem;
+    margin-bottom: 1.2rem;
+    min-height: 80px;
+    font-size: 0.88rem;
+    line-height: 2;
+    color: var(--ink-soft);
+    font-style: italic;
+  }
+  .modal-text-section.no-text {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 1.6rem;
+    gap: 0.6rem;
+    font-style: normal;
+    color: var(--muted);
+  }
+  .modal-text-section.no-text .source-link {
+    color: var(--blue);
+    font-size: 0.82rem;
+    text-decoration: none;
+    border-bottom: 1px solid var(--blue-light);
+    font-style: normal;
+  }
+  .modal-info { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem 1.2rem; margin-bottom: 1.2rem; }
+  .info-item label {
+    display: block;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 0.7rem;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    margin-bottom: 0.2rem;
+  }
+  .info-item span {
+    font-size: 0.88rem;
+    color: var(--ink);
+  }
+  .modal-keywords { margin-bottom: 1.2rem; }
+  .modal-keywords label {
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 0.7rem;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    display: block;
+    margin-bottom: 0.4rem;
+  }
+  .modal-keywords .tags { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+  .modal-section-title {
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 0.72rem;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 0.4rem;
+    margin-bottom: 0.8rem;
+    margin-top: 1.2rem;
+  }
+
+  /* 모달 저장/폴더 */
+  .modal-save-row {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    margin-bottom: 0.8rem;
+  }
+  .modal-save-btn {
+    padding: 0.5rem 1.2rem;
+    background: var(--gold);
+    color: var(--white);
+    border: none;
+    border-radius: var(--radius);
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 0.82rem;
+    cursor: pointer;
+    transition: background var(--transition);
+  }
+  .modal-save-btn:hover { background: #A0853A; }
+  .modal-save-btn.unsave { background: var(--muted); }
+  .folder-select-wrap {
+    flex: 1;
+    position: relative;
+  }
+  .folder-select {
+    width: 100%;
+    padding: 0.5rem 0.7rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 0.82rem;
+    color: var(--ink);
+    background: var(--white);
+    cursor: pointer;
+    outline: none;
+  }
+  .folder-select:focus { border-color: var(--blue); }
+  .new-folder-row {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 0.8rem;
+  }
+  .new-folder-input {
+    flex: 1;
+    padding: 0.45rem 0.8rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 0.82rem;
+    outline: none;
+    color: var(--ink);
+    background: var(--white);
+  }
+  .new-folder-input:focus { border-color: var(--blue); }
+  .new-folder-btn {
+    padding: 0.45rem 0.9rem;
+    background: var(--blue);
+    color: white;
+    border: none;
+    border-radius: var(--radius);
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 0.78rem;
+    cursor: pointer;
+    transition: background var(--transition);
+    white-space: nowrap;
+  }
+  .new-folder-btn:hover { background: var(--blue-dark); }
+
+  /* 모달 메모 */
+  .memo-area {
+    width: 100%;
+    min-height: 90px;
+    padding: 0.7rem 0.9rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-family: 'Noto Serif KR', serif;
+    font-size: 0.85rem;
+    line-height: 1.8;
+    color: var(--ink);
+    background: var(--paper-mid);
+    resize: vertical;
+    outline: none;
+    transition: border-color var(--transition);
+  }
+  .memo-area:focus { border-color: var(--blue); }
+  .memo-save-btn {
+    margin-top: 0.5rem;
+    padding: 0.4rem 1rem;
+    background: var(--ink);
+    color: var(--paper);
+    border: none;
+    border-radius: var(--radius);
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 0.78rem;
+    cursor: pointer;
+    transition: background var(--transition);
+  }
+  .memo-save-btn:hover { background: var(--blue); }
+
+  /* 추천 작품 */
+  .rec-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px,1fr)); gap: 0.8rem; }
+  .rec-card {
+    background: var(--paper-mid);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 0.8rem;
+    cursor: pointer;
+    transition: all var(--transition);
+  }
+  .rec-card:hover { border-color: var(--blue); background: #EBF2F8; }
+  .rec-badge {
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 0.65rem;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+    margin-bottom: 0.3rem;
+  }
+  .rec-title { font-size: 0.88rem; font-weight: 500; margin-bottom: 0.2rem; }
+  .rec-author { font-family: 'Noto Sans KR', sans-serif; font-size: 0.75rem; color: var(--blue); }
+
+  /* ── 저장함 패널 ── */
+  .saved-panel {
+    display: none;
+    position: fixed;
+    top: 0; right: 0;
+    width: 380px;
+    height: 100vh;
+    background: var(--white);
+    box-shadow: -4px 0 32px rgba(28,28,42,0.18);
+    z-index: 300;
+    flex-direction: column;
+    animation: slideIn 0.25s cubic-bezier(0.4,0,0.2,1);
+  }
+  .saved-panel.open { display: flex; }
+  @keyframes slideIn {
+    from { transform: translateX(100%); }
+    to   { transform: translateX(0); }
+  }
+  .saved-panel-header {
+    background: var(--ink);
+    padding: 1rem 1.2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+  .saved-panel-title { font-size: 1rem; font-weight: 600; color: var(--paper); }
+  .panel-close {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 1.2rem;
+    cursor: pointer;
+    transition: color var(--transition);
+  }
+  .panel-close:hover { color: var(--paper); }
+  .saved-panel-search {
+    padding: 0.8rem 1rem;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .saved-panel-search input {
+    width: 100%;
+    padding: 0.5rem 0.8rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-family: 'Noto Serif KR', serif;
+    font-size: 0.82rem;
+    outline: none;
+    color: var(--ink);
+  }
+  .saved-panel-search input:focus { border-color: var(--blue); }
+  .saved-panel-body { flex: 1; overflow-y: auto; padding: 0.8rem 1rem; }
+  .folder-block { margin-bottom: 1.2rem; }
+  .folder-label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--ink-soft);
+    margin-bottom: 0.5rem;
+    padding-bottom: 0.3rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .folder-label .folder-icon { color: var(--gold); }
+  .folder-count {
+    margin-left: auto;
+    font-size: 0.7rem;
+    background: var(--paper-dark);
+    padding: 0.1rem 0.5rem;
+    border-radius: 20px;
+    color: var(--muted);
+  }
+  .saved-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.7rem;
+    padding: 0.6rem 0.5rem;
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: background var(--transition);
+  }
+  .saved-item:hover { background: var(--paper-mid); }
+  .saved-item-info { flex: 1; }
+  .saved-item-title { font-size: 0.88rem; font-weight: 500; color: var(--ink); margin-bottom: 0.1rem; }
+  .saved-item-author { font-family: 'Noto Sans KR', sans-serif; font-size: 0.75rem; color: var(--blue); }
+  .saved-item-memo {
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 0.7rem;
+    color: var(--muted);
+    font-style: italic;
+    margin-top: 0.2rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .saved-item-del {
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 0.85rem;
+    padding: 0.2rem;
+    border-radius: var(--radius);
+    transition: color var(--transition);
+  }
+  .saved-item-del:hover { color: var(--red); }
+  .empty-saved {
+    text-align: center;
+    padding: 2rem 1rem;
+    color: var(--muted);
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 0.85rem;
+  }
+
+  /* ── 토스트 ── */
+  .toast {
+    position: fixed;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--ink);
+    color: var(--paper);
+    padding: 0.65rem 1.4rem;
+    border-radius: 20px;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 0.82rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.3s;
+    z-index: 500;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* ── 반응형 ── */
+  @media (max-width: 900px) {
+    .sidebar { display: none; }
+    .main-wrap { padding: 1rem; }
+    .grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+    .saved-panel { width: 100%; }
+  }
+  @media (max-width: 600px) {
+    .hero { padding: 2rem 1rem 1.6rem; }
+    .hero-title { font-size: 1.2rem; }
+    .modal-info { grid-template-columns: 1fr; }
+    .rec-grid { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- 헤더 -->
+<header>
+  <div class="header-inner">
+    <div class="logo" onclick="showMainView()">
+      <span class="logo-ko">서정 아카이브</span>
+      <span class="logo-dot"></span>
+      <span class="logo-sub">Korean Literary Archive</span>
+    </div>
+    <nav class="header-nav">
+      <button class="nav-btn active" onclick="showMainView()">작품 목록</button>
+      <button class="nav-btn saved-btn" onclick="toggleSavedPanel()">📁 저장함 <span id="saved-count-badge"></span></button>
+    </nav>
+  </div>
+</header>
+
+<!-- 히어로 검색 -->
+<section class="hero">
+  <h1 class="hero-title">한국문학 <span>서정적 갈래</span> 데이터베이스</h1>
+  <p class="hero-sub">Korean Lyric Literature Archive · 시 · 시조 · 향가 · 가사</p>
+  <div class="search-bar">
+    <input type="text" id="main-search" placeholder="제목, 작가, 시어, 키워드, 수록 도서로 검색…" oninput="handleSearch()">
+    <button onclick="handleSearch()">🔍</button>
+  </div>
+  <div class="search-tags">
+    <span class="search-tag" onclick="quickSearch('현대시')">현대시</span>
+    <span class="search-tag" onclick="quickSearch('시조')">시조</span>
+    <span class="search-tag" onclick="quickSearch('향가')">향가</span>
+    <span class="search-tag" onclick="quickSearch('가사')">가사</span>
+    <span class="search-tag" onclick="quickSearch('미래파')">미래파</span>
+    <span class="search-tag" onclick="quickSearch('생태')">생태</span>
+    <span class="search-tag" onclick="quickSearch('사랑')">사랑</span>
+    <span class="search-tag" onclick="quickSearch('죽음')">죽음</span>
+  </div>
+</section>
+
+<!-- 메인 -->
+<div class="main-wrap">
+  <!-- 필터 사이드바 -->
+  <aside class="sidebar">
+    <div class="filter-section">
+      <div class="filter-header" onclick="toggleFilter(this)">
+        <span>정렬</span><span class="arrow">▼</span>
+      </div>
+      <div class="filter-body">
+        <select class="sort-select" id="sort-select" onchange="applyFilters()">
+          <option value="no">번호순</option>
+          <option value="title">제목순 (가나다)</option>
+          <option value="author">작가순</option>
+          <option value="year">연대순</option>
+        </select>
+      </div>
+    </div>
+    <div class="filter-section">
+      <div class="filter-header" onclick="toggleFilter(this)">
+        <span>갈래</span><span class="arrow">▼</span>
+      </div>
+      <div class="filter-body" id="filter-genre"></div>
+    </div>
+    <div class="filter-section">
+      <div class="filter-header" onclick="toggleFilter(this)">
+        <span>시대</span><span class="arrow">▼</span>
+      </div>
+      <div class="filter-body" id="filter-era"></div>
+    </div>
+    <div class="filter-section">
+      <div class="filter-header" onclick="toggleFilter(this)">
+        <span>주요 시어</span><span class="arrow">▼</span>
+      </div>
+      <div class="filter-body" id="filter-sio"></div>
+    </div>
+    <button class="filter-clear" onclick="clearFilters()">✕ 필터 초기화</button>
+  </aside>
+
+  <!-- 콘텐츠 -->
+  <main class="content">
+    <div class="result-bar">
+      <div class="result-count">
+        <strong id="result-num">0</strong>편의 작품
+      </div>
+      <div class="view-toggle">
+        <button class="view-btn active" id="grid-btn" onclick="setView('grid')" title="그리드 보기">⊞</button>
+        <button class="view-btn" id="list-btn" onclick="setView('list')" title="목록 보기">☰</button>
+      </div>
+    </div>
+    <div id="works-grid" class="grid"></div>
+  </main>
+</div>
+
+<!-- 작품 상세 모달 -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModal(event)">
+  <div class="modal" id="modal">
+    <div class="modal-header">
+      <div class="modal-no" id="m-no"></div>
+      <div class="modal-title" id="m-title"></div>
+      <div class="modal-author" id="m-author"></div>
+      <button class="modal-close" onclick="closeModalDirect()">✕</button>
+    </div>
+    <div class="modal-body">
+      <!-- 본문 / 저작권 안내 -->
+      <div class="modal-text-section" id="m-text"></div>
+
+      <!-- 서지 정보 -->
+      <div class="modal-info" id="m-info"></div>
+
+      <!-- 키워드 & 시어 -->
+      <div class="modal-keywords">
+        <label>키워드</label>
+        <div class="tags" id="m-keywords"></div>
+      </div>
+      <div class="modal-keywords">
+        <label>주요 시어</label>
+        <div class="tags" id="m-sio"></div>
+      </div>
+
+      <!-- 저장 & 폴더 -->
+      <div class="modal-section-title">저장</div>
+      <div class="new-folder-row">
+        <input class="new-folder-input" type="text" id="new-folder-name" placeholder="새 폴더 이름…">
+        <button class="new-folder-btn" onclick="createFolder()">+ 폴더 만들기</button>
+      </div>
+      <div class="modal-save-row">
+        <select class="folder-select" id="folder-select-modal"></select>
+        <button class="modal-save-btn" id="modal-save-btn" onclick="toggleSaveWork()">저장하기</button>
+      </div>
+
+      <!-- 메모 -->
+      <div class="modal-section-title">메모</div>
+      <textarea class="memo-area" id="memo-area" placeholder="이 작품에 대한 메모를 남기세요…" rows="4"></textarea>
+      <button class="memo-save-btn" onclick="saveMemo()">메모 저장</button>
+
+      <!-- 추천 작품 -->
+      <div class="modal-section-title">연관 작품 추천</div>
+      <div class="rec-grid" id="m-recs"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 저장함 패널 -->
+<div class="saved-panel" id="saved-panel">
+  <div class="saved-panel-header">
+    <div class="saved-panel-title">📁 내 저장함</div>
+    <button class="panel-close" onclick="toggleSavedPanel()">✕</button>
+  </div>
+  <div class="saved-panel-search">
+    <input type="text" placeholder="저장된 작품 또는 메모 검색…" oninput="searchSaved(this.value)">
+  </div>
+  <div class="saved-panel-body" id="saved-panel-body"></div>
+</div>
+
+<!-- 토스트 -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════════════════════
+//  데이터 — 30편의 샘플 작품 (저작권 만료 + 현대 작품 혼합)
+// ══════════════════════════════════════════════════════════
+const WORKS = [
+  {
+    id: 1,
+    title: "진달래꽃",
+    author: "김소월",
+    era: "1920년대",
+    genre: "현대시",
+    collection: "《진달래꽃》(1925, 매문사)",
+    keywords: ["현대시","김소월","이별","민요조","서정"],
+    sio: ["진달래꽃","걸음","말","사뿐히"],
+    copyrightExpired: true,
+    text: `나 보기가 역겨워\n가실 때에는\n말없이 고이 보내 드리오리다\n\n영변에 약산\n진달래꽃\n아름 따다 가실 길에 뿌리오리다\n\n가시는 걸음걸음\n놓인 그 꽃을\n사뿐히 즈려밟고 가시옵소서\n\n나 보기가 역겨워\n가실 때에는\n죽어도 아니 눈물 흘리오리다`,
+    subject: "이별, 체념"
+  },
+  {
+    id: 2,
+    title: "님의 침묵",
+    author: "한용운",
+    era: "1920년대",
+    genre: "현대시",
+    collection: "《님의 침묵》(1926, 회동서관)",
+    keywords: ["현대시","한용운","님","불교","저항"],
+    sio: ["님","침묵","이별","봄","꿈"],
+    copyrightExpired: true,
+    text: `님은 갔습니다. 아아, 사랑하는 나의 님은 갔습니다.\n푸른 산빛을 깨치고 단풍나무 숲을 향하여 난 작은 길을 걸어서, 차마 떨치고 갔습니다.\n\n황금의 꽃같이 굳고 빛나던 옛 맹세는 차디찬 티끌이 되어서 한숨의 미풍에 날아갔습니다.\n날카로운 첫 키스의 추억은 나의 운명의 지침을 돌려놓고, 뒤걸음쳐서 사라졌습니다.\n\n나는 향기로운 님의 말소리에 귀먹고, 꽃다운 님의 얼굴에 눈멀었습니다.\n사랑도 사람의 일이라, 만날 때에 미리 떠날 것을 염려하고 경계하지 아니한 것은 아니지만,\n이별은 뜻밖의 일이 되고, 놀란 가슴은 새로운 슬픔에 터집니다.\n\n그러나 이별을 쓸데없는 눈물의 원천으로 만들고 마는 것은 스스로 사랑을 깨치는 것인 줄 아는 까닭에,\n걷잡을 수 없는 슬픔의 힘을 옮겨서 새 희망의 정수박이에 들어부었습니다.\n\n우리는 만날 때에 떠날 것을 염려하는 것과 같이, 떠날 때에 다시 만날 것을 믿습니다.\n아아, 님은 갔지마는 나는 님을 보내지 아니하였습니다.\n제 곡조를 못 이기는 사랑의 노래는 님의 침묵을 휩싸고 돕니다.`,
+    subject: "이별, 기다림, 신앙"
+  },
+  {
+    id: 3,
+    title: "청포도",
+    author: "이육사",
+    era: "1930년대",
+    genre: "현대시",
+    collection: "《이육사 시집》(1946)",
+    keywords: ["현대시","이육사","저항","희망","청포도"],
+    sio: ["청포도","하늘","강","손님","은쟁반"],
+    copyrightExpired: true,
+    text: `내 고장 칠월은\n청포도가 익어가는 시절\n\n이 마을 전설이 주저리주저리 열리고\n먼 데 하늘이 꿈꾸며 알알이 들어와 박혀\n\n하늘 밑 푸른 바다가 가슴을 열고\n흰 돛 단 배가 곱게 밀려서 오면\n\n내가 바라는 손님은 고달픈 몸으로\n청포(靑袍)를 입고 찾아온다고 했으니\n\n내 그를 맞아, 이 포도를 따 먹으면\n두 손은 함뿍 적셔도 좋으련\n\n아이야, 우리 식탁엔 은쟁반에\n하이얀 모시 수건을 마련해 두렴`,
+    subject: "기다림, 희망, 광복"
+  },
+  {
+    id: 4,
+    title: "광야",
+    author: "이육사",
+    era: "1940년대",
+    genre: "현대시",
+    collection: "《이육사 시집》(1946)",
+    keywords: ["현대시","이육사","저항","광복","민족"],
+    sio: ["광야","하늘","눈","초인","매화"],
+    copyrightExpired: true,
+    text: `까마득한 날에\n하늘이 처음 열리고\n어데 닭 우는 소리 들렸으랴\n\n모든 산맥들이\n바다를 연모해 휘달릴 때도\n차마 이 곳을 범하던 못하였으리라\n\n끊임없는 광음을\n부지런한 계절이 피어선 지고\n큰 강물이 비로소 길을 열었다\n\n지금 눈 내리고\n매화 향기 홀로 아득하니\n내 여기 가난한 노래의 씨를 뿌려라\n\n다시 천고의 뒤에\n백마 타고 오는 초인이 있어\n이 광야에서 목놓아 부르게 하리라`,
+    subject: "저항, 희망, 미래"
+  },
+  {
+    id: 5,
+    title: "향수",
+    author: "정지용",
+    era: "1920년대",
+    genre: "현대시",
+    collection: "《정지용 시집》(1935)",
+    keywords: ["현대시","정지용","고향","그리움","향수"],
+    sio: ["고향","실개천","금모래","밤","별"],
+    copyrightExpired: true,
+    text: `넓은 벌 동쪽 끝으로\n옛이야기 지줄대는 실개천이 휘돌아 나가고,\n얼룩배기 황소가\n해설피 금빛 게으른 울음을 우는 곳,\n\n—그곳이 차마 꿈엔들 잊힐리야.\n\n질화로에 재가 식어지면\n뷔인 밭에 밤바람 소리 말을 달리고,\n엷은 졸음에 겨운 늙으신 아버지가\n짚베개를 돋아 고이시는 곳,\n\n—그곳이 차마 꿈엔들 잊힐리야.`,
+    subject: "향수, 고향, 그리움"
+  },
+  {
+    id: 6,
+    title: "나그네",
+    author: "박재삼",
+    era: "1950년대",
+    genre: "현대시",
+    collection: "《춘향이 마음》(1962)",
+    keywords: ["현대시","박재삼","전통","한","나그네"],
+    sio: ["나그네","강","술","달","뜸부기"],
+    copyrightExpired: false,
+    sourceUrl: "https://www.poet.or.kr",
+    subject: "방랑, 고독, 한"
+  },
+  {
+    id: 7,
+    title: "추억에서",
+    author: "박재삼",
+    era: "1950년대",
+    genre: "현대시",
+    collection: "《춘향이 마음》(1962)",
+    keywords: ["현대시","박재삼","어머니","가난","한"],
+    sio: ["어머니","울음","달","은전","바다"],
+    copyrightExpired: false,
+    sourceUrl: "https://www.poet.or.kr",
+    subject: "추억, 어머니, 한"
+  },
+  {
+    id: 8,
+    title: "풀",
+    author: "김수영",
+    era: "1960년대",
+    genre: "현대시",
+    collection: "《김수영 전집》(1981)",
+    keywords: ["현대시","김수영","민중","저항","참여시"],
+    sio: ["풀","바람","비","눕다","울다"],
+    copyrightExpired: false,
+    sourceUrl: "https://www.nanet.go.kr",
+    subject: "민중, 저항, 생명력"
+  },
+  {
+    id: 9,
+    title: "껍데기는 가라",
+    author: "신동엽",
+    era: "1960년대",
+    genre: "현대시",
+    collection: "《신동엽 시전집》(1975)",
+    keywords: ["현대시","신동엽","4·19","저항","민족"],
+    sio: ["껍데기","알맹이","쑥","아사달","동학"],
+    copyrightExpired: false,
+    sourceUrl: "https://www.poet.or.kr",
+    subject: "저항, 분단, 민족정신"
+  },
+  {
+    id: 10,
+    title: "귀천",
+    author: "천상병",
+    era: "1970년대",
+    genre: "현대시",
+    collection: "《새》(1971)",
+    keywords: ["현대시","천상병","죽음","소풍","달관"],
+    sio: ["소풍","하늘","아름다움","가는","노을"],
+    copyrightExpired: false,
+    sourceUrl: "https://www.poet.or.kr",
+    subject: "죽음, 달관, 아름다움"
+  },
+  {
+    id: 11,
+    title: "서시",
+    author: "윤동주",
+    era: "1940년대",
+    genre: "현대시",
+    collection: "《하늘과 바람과 별과 시》(1948)",
+    keywords: ["현대시","윤동주","별","부끄러움","자아성찰"],
+    sio: ["하늘","바람","별","잎새","길"],
+    copyrightExpired: true,
+    text: `죽는 날까지 하늘을 우러러\n한 점 부끄럼이 없기를,\n잎새에 이는 바람에도\n나는 괴로워했다.\n\n별을 노래하는 마음으로\n모든 죽어가는 것을 사랑해야지\n그리고 나한테 주어진 길을\n걸어가야겠다.\n\n오늘 밤에도 별이 바람에 스치운다.`,
+    subject: "자아성찰, 부끄러움, 의지"
+  },
+  {
+    id: 12,
+    title: "쉽게 씌어진 시",
+    author: "윤동주",
+    era: "1940년대",
+    genre: "현대시",
+    collection: "《하늘과 바람과 별과 시》(1948)",
+    keywords: ["현대시","윤동주","자아","부끄러움","시대"],
+    sio: ["창","비","등불","시","밤"],
+    copyrightExpired: true,
+    text: `창 밖에 밤비가 속살거려\n육첩방(六疊房)은 남의 나라,\n\n시인이란 슬픈 천명인 줄 알면서도\n한 줄 시를 적어볼까,\n\n땀내와 사랑내 포근히 품긴\n보내 주신 학비 봉투를 받아\n\n대학 노트를 끼고\n늙은 교수의 강의 들으러 간다.\n\n생각해 보면 어린 때 동무를\n하나, 둘, 죄다 잃어버리고\n\n나는 무얼 바라\n나는 다만, 홀로 침전하는 것일까?\n\n인생은 살기 어렵다는데\n시가 이렇게 쉽게 씌어지는 것은\n부끄러운 일이다.\n\n육첩방(六疊房)은 남의 나라\n창 밖에 밤비가 속살거리는데,\n\n등불을 밝혀 어둠을 조금 내몰고,\n시대처럼 올 아침을 기다리는 최후의 나,\n\n나는 나에게 작은 손을 내밀어\n눈물과 위안으로 잡는 최초의 악수.`,
+    subject: "자아성찰, 시대의식"
+  },
+  {
+    id: 13,
+    title: "봄은",
+    author: "김춘수",
+    era: "1950년대",
+    genre: "현대시",
+    collection: "《꽃의 소묘》(1959)",
+    keywords: ["현대시","김춘수","존재","이름","무의미시"],
+    sio: ["봄","이름","꽃","빛깔","향기"],
+    copyrightExpired: false,
+    sourceUrl: "https://www.poet.or.kr",
+    subject: "존재, 인식, 관계"
+  },
+  {
+    id: 14,
+    title: "꽃",
+    author: "김춘수",
+    era: "1950년대",
+    genre: "현대시",
+    collection: "《꽃의 소묘》(1959)",
+    keywords: ["현대시","김춘수","존재론","이름","순수시"],
+    sio: ["꽃","이름","몸짓","눈짓","의미"],
+    copyrightExpired: false,
+    sourceUrl: "https://www.poet.or.kr",
+    subject: "존재의 의미, 이름"
+  },
+  {
+    id: 15,
+    title: "청산별곡",
+    author: "작자 미상",
+    era: "고려시대",
+    genre: "고려속요",
+    collection: "《악장가사》",
+    keywords: ["고려속요","작자미상","청산","도피","고독"],
+    sio: ["청산","살어리","바다","가시리","새"],
+    copyrightExpired: true,
+    text: `살어리 살어리랏다\n청산(靑山)에 살어리랏다\n멀위랑 다래랑 먹고\n청산에 살어리랏다\n얄리얄리 얄랑셩 얄라리 얄라\n\n우러라 우러라 새여\n자고 니러 우러라 새여\n날려 너와 내와 얼개연\n디야 우러라 새여\n얄리얄리 얄랑셩 얄라리 얄라`,
+    subject: "현실도피, 고독, 자연"
+  },
+  {
+    id: 16,
+    title: "동동",
+    author: "작자 미상",
+    era: "고려시대",
+    genre: "고려속요",
+    collection: "《악장가사》",
+    keywords: ["고려속요","작자미상","사랑","임","월령체"],
+    sio: ["임","사랑","달","달달","정"],
+    copyrightExpired: true,
+    text: `아으 동동다리\n덕(德)으란 곰배예 받줍고\n福(복)으란 님의게 받줍고\n덕이여 복이라 호늘\n나수라 오소이다\n아으 동동다리`,
+    subject: "사랑, 기다림, 임"
+  },
+  {
+    id: 17,
+    title: "가시리",
+    author: "작자 미상",
+    era: "고려시대",
+    genre: "고려속요",
+    collection: "《악장가사》",
+    keywords: ["고려속요","이별","임","원망","한"],
+    sio: ["가시리","임","날","버리고","위증즐가"],
+    copyrightExpired: true,
+    text: `가시리 가시리잇고 나는\n버리고 가시리잇고 나는\n위 증즐가 大平盛代(대평성대)\n\n날러는 어찌 살라 하고\n버리고 가시리잇고 나는\n위 증즐가 大平盛代(대평성대)\n\n잡사와 두어리마는\n선하면 아니 올세라\n위 증즐가 大平盛代(대평성대)\n\n서름아 가셔서는\n도셔 오쇼서 나는\n위 증즐가 大平盛代(대평성대)`,
+    subject: "이별, 체념, 기원"
+  },
+  {
+    id: 18,
+    title: "정과정",
+    author: "정서",
+    era: "고려시대",
+    genre: "고려가요",
+    collection: "《악학궤범》",
+    keywords: ["고려가요","정서","충신","유배","임"],
+    sio: ["접동새","임","죄","산","달"],
+    copyrightExpired: true,
+    text: `내 님믈 그리스와 우니다니\n산(山) 졉동새 난 이슷ᄒᆞ요이다\n아니시며 거츠르신ᄃᆞᆯ\n아으 잔월효성(殘月曉星)이 아르시리이다\n\n넋시라도 님은 한ᄃᆡ 녀져라 아으\n벼기더시니 뉘러시니잇가\n과(過)도 허물도 천만(千萬) 업소이다\n물힐와이다 아으\n\n ᄒᆞ니ᅀᅵ 더욱 ᄋᆞ스웨라\n아으 동동다리`,
+    subject: "충신, 유배, 그리움"
+  },
+  {
+    id: 19,
+    title: "제망매가",
+    author: "월명사",
+    era: "통일신라",
+    genre: "향가",
+    collection: "《삼국유사》 권5",
+    keywords: ["향가","월명사","10구체향가","죽음","누이","불교"],
+    sio: ["누이","죽음","잎","한가지","도"],
+    copyrightExpired: true,
+    text: `生死路는\n이에 있으매 머뭇거리고,\n나는 간다는 말도\n못다 이르고 어찌 갑니까.\n\n어느 가을 이른 바람에\n이에 저에 떨어질 잎처럼,\n한 가지에 나고\n가는 곳 모르온저.\n\n아아, 미타찰(彌陀刹)에서 만날 나\n도(道) 닦아 기다리겠노라.`,
+    subject: "죽음, 불교적 승화, 누이"
+  },
+  {
+    id: 20,
+    title: "찬기파랑가",
+    author: "충담사",
+    era: "통일신라",
+    genre: "향가",
+    collection: "《삼국유사》 권2",
+    keywords: ["향가","충담사","10구체향가","기파랑","화랑","이상","자연"],
+    sio: ["달","구름","모래","냇가","잣나무"],
+    copyrightExpired: true,
+    text: `열어젖힌 창에\n달이 흰 구름 따라 떠가는 것 보며\n새파란 냇가에\n기파랑의 모습이 있으리.\n\n일오(逸烏)의 자갈벌에서\n기파랑이 지니던 마음의 끝을\n잣나무 가지가 높아\n눈이라도 덮지 못할 것이어라.\n\n아, 잣나무 가지에 핀 아름다운 화랑이시여.`,
+    subject: "화랑정신, 이상, 추모"
+  },
+  {
+    id: 21,
+    title: "처용가",
+    author: "처용",
+    era: "통일신라",
+    genre: "향가",
+    collection: "《삼국유사》 권2",
+    keywords: ["향가","처용","주술","관용","신라","민간신앙"],
+    sio: ["서울","달","밤","다리","역신"],
+    copyrightExpired: true,
+    text: `서울 밝은 달 아래에\n밤늦도록 놀고 다니다가\n들어와 자리를 보니\n다리가 넷이로구나.\n\n둘은 내 것인데\n둘은 뉘 것인고.\n본디 내 것이다마는\n빼앗긴 것을 어찌하리.`,
+    subject: "관용, 주술, 해학"
+  },
+  {
+    id: 22,
+    title: "도산십이곡",
+    author: "이황",
+    era: "조선시대",
+    genre: "시조",
+    collection: "《도산십이곡》(1565)",
+    keywords: ["시조","이황","유교","자연","학문","강호가도"],
+    sio: ["청산","녹수","도산","학문","군자"],
+    copyrightExpired: true,
+    text: `이런들 어떠하며 저런들 어떠하리\n만수산 드렁칡이 얽혀진들 어떠하리\n우리도 이같이 얽혀 백 년까지 누리리라\n\n청산리 벽계수야 수이 감을 자랑마라\n일도 창해하면 다시 오기 어려워라\n명월이 만공산하니 쉬어 간들 어떠리`,
+    subject: "자연, 학문, 강호한정"
+  },
+  {
+    id: 23,
+    title: "오우가",
+    author: "윤선도",
+    era: "조선시대",
+    genre: "시조",
+    collection: "《고산유고》",
+    keywords: ["시조","윤선도","자연","물","바위","소나무","대","달","불변"],
+    sio: ["물","바위","소나무","대","달"],
+    copyrightExpired: true,
+    text: `내 벗이 몇이나 하니 수석(水石)과 송죽(松竹)이라\n동산(東山)에 달 오르니 그 더욱 반갑고야\n두어라 이 다섯밖에 또 더하여 무엇 하리\n\n구름 빛이 좋다하나 검기를 자로 한다\n바람 소리 맑다하나 그칠 때가 있어라\n좋고도 그칠 때 없기는 물뿐인가 하노라`,
+    subject: "자연의 불변성, 강호한정"
+  },
+  {
+    id: 24,
+    title: "어부사시사",
+    author: "윤선도",
+    era: "조선시대",
+    genre: "시조",
+    collection: "《고산유고》",
+    keywords: ["시조","윤선도","어부","자연","사계절","강호"],
+    sio: ["배","그물","물새","갈매기","낚시"],
+    copyrightExpired: true,
+    text: `앞 강의 구름 걷고 뒷 산에 해 비친다\n낭음의 새 소식이 뒤에 왔는가 앞에 왔는가\n지국총 지국총 어사와\n물아일체(物我一體)어니 흥(興)이 다 떠나랴`,
+    subject: "자연합일, 강호, 어부 생활"
+  },
+  {
+    id: 25,
+    title: "사미인곡",
+    author: "정철",
+    era: "조선시대",
+    genre: "가사",
+    collection: "《송강가사》",
+    keywords: ["가사","정철","임금","충성","이별","연군"],
+    sio: ["임","봄","가을","눈물","달"],
+    copyrightExpired: true,
+    text: `이 몸 삼기실 제 님을 조차 삼기시니\n한생 연분이며 하날 모를 일이런가\n나 하나 젊어 있고 님 하나 날 괴시니\n이 마음 이 사랑 견줄 데 전혀 없다`,
+    subject: "연군지정, 충성, 이별"
+  },
+  {
+    id: 26,
+    title: "관동별곡",
+    author: "정철",
+    era: "조선시대",
+    genre: "가사",
+    collection: "《송강가사》",
+    keywords: ["가사","정철","기행","관동팔경","자연","강호"],
+    sio: ["금강산","관동","폭포","바다","달"],
+    copyrightExpired: true,
+    text: `강호에 病(병)이 깁허 竹林(죽림)에 누었더니\n關東(관동) 八百里(팔백리)에 方面(방면)을 맛디시니\n어와 聖恩(성은)이야 가디록 罔極(망극)하다`,
+    subject: "기행, 자연예찬, 연군"
+  },
+  {
+    id: 27,
+    title: "속미인곡",
+    author: "정철",
+    era: "조선시대",
+    genre: "가사",
+    collection: "《송강가사》",
+    keywords: ["가사","정철","임금","그리움","충신","연군"],
+    sio: ["임","봄비","달","눈물","꿈"],
+    copyrightExpired: true,
+    text: `뎨 가는 더 뎨 가는 더 본더 뎨 가는 더\n더 가 엿 더 보고 뎌 가는 더\n나도 님을 못 잊어 너기는 모르더냐`,
+    subject: "연군, 그리움, 충성"
+  },
+  {
+    id: 28,
+    title: "봄·봄",
+    author: "박용래",
+    era: "1960년대",
+    genre: "현대시",
+    collection: "《강아지풀》(1969)",
+    keywords: ["현대시","박용래","봄","자연","서정"],
+    sio: ["봄","풀","씨앗","새","노래"],
+    copyrightExpired: false,
+    sourceUrl: "https://www.poet.or.kr",
+    subject: "봄, 생명, 서정"
+  },
+  {
+    id: 29,
+    title: "눈물",
+    author: "김현승",
+    era: "1950년대",
+    genre: "현대시",
+    collection: "《김현승 시선》(1973)",
+    keywords: ["현대시","김현승","눈물","신앙","기독교","순수"],
+    sio: ["눈물","진주","영혼","하늘","신"],
+    copyrightExpired: false,
+    sourceUrl: "https://www.poet.or.kr",
+    subject: "신앙, 순수, 고독"
+  },
+  {
+    id: 30,
+    title: "모란이 피기까지는",
+    author: "김영랑",
+    era: "1930년대",
+    genre: "현대시",
+    collection: "《영랑시집》(1935)",
+    keywords: ["현대시","김영랑","모란","기다림","슬픔","순수시"],
+    sio: ["모란","봄","슬픔","뚝","찬란"],
+    copyrightExpired: true,
+    text: `모란이 피기까지는,\n나는 아직 기다리고 있을 테요, 찬란한 슬픔의 봄을.\n\n모란이 뚝뚝 떨어져 버린 날,\n나는 비로소 봄을 여읜 설움에 잠길 테요.\n\n오월 어느 날, 그 하루 무덥던 날,\n떨어져 누운 꽃잎마저 시들어 버리고는\n천지에 모란은 자취도 없어지고,\n뻗쳐 오르던 내 보람 서운케 무너졌느니,\n모란이 지고 말면 그뿐, 내 한 해는 다 가고 말아,\n삼백 예순 날 하냥 섭섭해 우옵내다.\n\n모란이 피기까지는,\n나는 아직 기다리고 있을 테요, 찬란한 슬픔의 봄을.`,
+    subject: "기다림, 아름다움, 슬픔"
+  }
+];
+
+// ══════════════════════════════════════════════════════════
+//  상태
+// ══════════════════════════════════════════════════════════
+let state = {
+  query: '',
+  genres: new Set(),
+  eras: new Set(),
+  sios: new Set(),
+  sort: 'no',
+  view: 'grid',
+  currentWorkId: null,
+  saved: {},      // { workId: { folderId, memo } }
+  folders: ['기본 폴더'],  // folder names
+  memos: {},      // { workId: memoText }
+};
+
+// ══════════════════════════════════════════════════════════
+//  초기화
+// ══════════════════════════════════════════════════════════
+window.addEventListener('DOMContentLoaded', () => {
+  loadFromStorage();
+  buildFilters();
+  renderWorks();
+  updateSavedBadge();
+});
+
+function loadFromStorage() {
+  try {
+    const s = localStorage.getItem('seo_archive');
+    if (s) {
+      const d = JSON.parse(s);
+      state.saved = d.saved || {};
+      state.folders = d.folders || ['기본 폴더'];
+      state.memos = d.memos || {};
+    }
+  } catch(e) {}
+}
+
+function saveToStorage() {
+  localStorage.setItem('seo_archive', JSON.stringify({
+    saved: state.saved,
+    folders: state.folders,
+    memos: state.memos,
+  }));
+}
+
+// ══════════════════════════════════════════════════════════
+//  필터 빌드
+// ══════════════════════════════════════════════════════════
+function buildFilters() {
+  const genres = [...new Set(WORKS.map(w => w.genre))].sort();
+  const eras   = [...new Set(WORKS.map(w => w.era))].sort((a,b) => eraOrder(a)-eraOrder(b));
+  const sios   = [...new Set(WORKS.flatMap(w => w.sio))].sort();
+
+  renderFilterOpts('filter-genre', genres, 'genre');
+  renderFilterOpts('filter-era',   eras,   'era');
+  renderFilterOpts('filter-sio',   sios.slice(0,20), 'sio');
+}
+
+function eraOrder(e) {
+  const map = {'통일신라':0,'고려시대':1,'조선시대':2,'1920년대':3,'1930년대':4,'1940년대':5,'1950년대':6,'1960년대':7,'1970년대':8,'1980년대':9,'1990년대':10,'2000년대':11,'2010년대':12};
+  return map[e] ?? 99;
+}
+
+function renderFilterOpts(containerId, items, type) {
+  const el = document.getElementById(containerId);
+  el.innerHTML = items.map(item => `
+    <div class="filter-opt">
+      <input type="checkbox" id="f_${type}_${item}" value="${item}"
+        onchange="onFilterChange('${type}','${item}',this.checked)">
+      <label for="f_${type}_${item}">${item}</label>
+    </div>
+  `).join('');
+}
+
+function onFilterChange(type, value, checked) {
+  const key = type === 'genre' ? 'genres' : type === 'era' ? 'eras' : 'sios';
+  if (checked) state[key].add(value);
+  else state[key].delete(value);
+  renderWorks();
+}
+
+function toggleFilter(header) {
+  header.classList.toggle('collapsed');
+  header.nextElementSibling.classList.toggle('hidden');
+}
+
+function clearFilters() {
+  state.genres.clear(); state.eras.clear(); state.sios.clear();
+  state.query = '';
+  document.getElementById('main-search').value = '';
+  document.querySelectorAll('.filter-body input[type=checkbox]').forEach(c => c.checked = false);
+  document.getElementById('sort-select').value = 'no';
+  state.sort = 'no';
+  renderWorks();
+}
+
+// ══════════════════════════════════════════════════════════
+//  검색 & 필터
+// ══════════════════════════════════════════════════════════
+function handleSearch() {
+  state.query = document.getElementById('main-search').value.trim().toLowerCase();
+  renderWorks();
+}
+
+function quickSearch(kw) {
+  document.getElementById('main-search').value = kw;
+  state.query = kw.toLowerCase();
+  renderWorks();
+}
+
+function applyFilters() {
+  state.sort = document.getElementById('sort-select').value;
+  renderWorks();
+}
+
+function getFiltered() {
+  let list = [...WORKS];
+  const q = state.query;
+  if (q) {
+    list = list.filter(w =>
+      w.title.toLowerCase().includes(q) ||
+      w.author.toLowerCase().includes(q) ||
+      w.keywords.some(k => k.toLowerCase().includes(q)) ||
+      w.sio.some(s => s.toLowerCase().includes(q)) ||
+      w.collection.toLowerCase().includes(q) ||
+      (w.subject && w.subject.toLowerCase().includes(q)) ||
+      (w.era && w.era.toLowerCase().includes(q)) ||
+      (w.genre && w.genre.toLowerCase().includes(q))
+    );
+  }
+  if (state.genres.size) list = list.filter(w => state.genres.has(w.genre));
+  if (state.eras.size)   list = list.filter(w => state.eras.has(w.era));
+  if (state.sios.size)   list = list.filter(w => w.sio.some(s => state.sios.has(s)));
+
+  const s = state.sort;
+  list.sort((a,b) => {
+    if (s === 'title')  return a.title.localeCompare(b.title, 'ko');
+    if (s === 'author') return a.author.localeCompare(b.author, 'ko');
+    if (s === 'year')   return eraOrder(a.era) - eraOrder(b.era);
+    return a.id - b.id;
+  });
+  return list;
+}
+
+// ══════════════════════════════════════════════════════════
+//  렌더 — 카드 목록
+// ══════════════════════════════════════════════════════════
+function renderWorks() {
+  const list = getFiltered();
+  document.getElementById('result-num').textContent = list.length;
+  const container = document.getElementById('works-grid');
+  container.innerHTML = list.length === 0
+    ? `<div style="grid-column:1/-1;text-align:center;padding:3rem;color:var(--muted);font-family:'Noto Sans KR',sans-serif;">
+        검색 결과가 없습니다. 다른 검색어나 필터를 시도해보세요.
+       </div>`
+    : list.map(renderCard).join('');
+}
+
+function renderCard(w) {
+  const isSaved = !!state.saved[w.id];
+  const memo = state.memos[w.id] || '';
+  const noStr = `No. ${String(w.id).padStart(3,'0')}`;
+  const previewText = w.copyrightExpired && w.text
+    ? w.text.split('\n').slice(0,3).join(' / ')
+    : '';
+
+  if (state.view === 'list') {
+    return `<div class="card" onclick="openModal(${w.id})">
+      <div class="card-left">
+        <div class="card-no">${noStr}</div>
+        <div class="card-title">〈${w.title}〉</div>
+        <div class="card-author">${w.author}</div>
+        <div class="card-meta">
+          <span class="tag era">${w.era}</span>
+          <span class="tag">${w.genre}</span>
+        </div>
+      </div>
+      <div class="card-center">
+        ${previewText ? `<div class="card-preview">${previewText}</div>` : ''}
+        <div class="card-meta">${w.keywords.map(k=>`<span class="tag" onclick="event.stopPropagation();quickSearch('${k}')">${k}</span>`).join('')}</div>
+      </div>
+      <div class="card-actions">
+        <button class="card-btn save-btn ${isSaved?'saved':''}" onclick="event.stopPropagation();quickSave(${w.id})">${isSaved?'★ 저장됨':'☆ 저장'}</button>
+        <button class="card-btn" onclick="event.stopPropagation();openModal(${w.id})">상세보기</button>
+      </div>
+    </div>`;
+  }
+
+  return `<div class="card" onclick="openModal(${w.id})">
+    <div class="card-no">${noStr}</div>
+    <div class="card-title">〈${w.title}〉</div>
+    <div class="card-author">${w.author}</div>
+    ${previewText ? `<div class="card-preview">${previewText}</div>` : ''}
+    <div class="card-meta">
+      <span class="tag era">${w.era}</span>
+      <span class="tag">${w.genre}</span>
+    </div>
+    <div class="card-actions">
+      <button class="card-btn save-btn ${isSaved?'saved':''}" onclick="event.stopPropagation();quickSave(${w.id})">${isSaved?'★ 저장됨':'☆ 저장'}</button>
+      <button class="card-btn" onclick="event.stopPropagation();openModal(${w.id})">상세</button>
+    </div>
+  </div>`;
+}
+
+// ══════════════════════════════════════════════════════════
+//  뷰 토글
+// ══════════════════════════════════════════════════════════
+function setView(v) {
+  state.view = v;
+  const grid = document.getElementById('works-grid');
+  grid.classList.toggle('list-view', v === 'list');
+  document.getElementById('grid-btn').classList.toggle('active', v === 'grid');
+  document.getElementById('list-btn').classList.toggle('active', v === 'list');
+  renderWorks();
+}
+
+// ══════════════════════════════════════════════════════════
+//  모달 — 작품 상세
+// ══════════════════════════════════════════════════════════
+function openModal(id) {
+  const w = WORKS.find(x => x.id === id);
+  if (!w) return;
+  state.currentWorkId = id;
+
+  document.getElementById('m-no').textContent = `No. ${String(w.id).padStart(3,'0')}`;
+  document.getElementById('m-title').textContent = `〈${w.title}〉`;
+  document.getElementById('m-author').textContent = w.author;
+
+  // 본문
+  const textEl = document.getElementById('m-text');
+  if (w.copyrightExpired && w.text) {
+    textEl.className = 'modal-text-section';
+    textEl.innerHTML = w.text.replace(/\n/g, '<br>');
+  } else {
+    textEl.className = 'modal-text-section no-text';
+    textEl.innerHTML = `<span>⚠️ 저작권이 만료되지 않은 작품으로 본문을 게재하지 않습니다.</span>
+      <a class="source-link" href="${w.sourceUrl || '#'}" target="_blank" rel="noopener">수록 도서 및 출처 보기 →</a>`;
+  }
+
+  // 서지
+  document.getElementById('m-info').innerHTML = `
+    <div class="info-item"><label>작가</label><span>${w.author}</span></div>
+    <div class="info-item"><label>연대</label><span>${w.era}</span></div>
+    <div class="info-item"><label>갈래</label><span>${w.genre}</span></div>
+    <div class="info-item"><label>제재 / 소재</label><span>${w.subject || '—'}</span></div>
+    <div class="info-item" style="grid-column:1/-1"><label>수록</label><span>${w.collection}</span></div>
+  `;
+
+  // 키워드 & 시어
+  document.getElementById('m-keywords').innerHTML =
+    w.keywords.map(k => `<span class="tag" onclick="quickSearch('${k}');closeModalDirect()">${k}</span>`).join('');
+  document.getElementById('m-sio').innerHTML =
+    w.sio.map(s => `<span class="tag" onclick="quickSearch('${s}');closeModalDirect()">${s}</span>`).join('');
+
+  // 저장 폴더 셀렉트
+  updateFolderSelect();
+
+  // 저장 버튼 상태
+  updateModalSaveBtn();
+
+  // 메모
+  document.getElementById('memo-area').value = state.memos[id] || '';
+
+  // 추천
+  renderRecommendations(w);
+
+  document.getElementById('modal-overlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal(e) {
+  if (e.target === document.getElementById('modal-overlay')) closeModalDirect();
+}
+function closeModalDirect() {
+  document.getElementById('modal-overlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function updateFolderSelect() {
+  const sel = document.getElementById('folder-select-modal');
+  sel.innerHTML = state.folders.map(f => `<option value="${f}">${f}</option>`).join('');
+  const saved = state.saved[state.currentWorkId];
+  if (saved) sel.value = saved.folderId || state.folders[0];
+}
+
+function updateModalSaveBtn() {
+  const btn = document.getElementById('modal-save-btn');
+  const isSaved = !!state.saved[state.currentWorkId];
+  btn.textContent = isSaved ? '저장 취소' : '저장하기';
+  btn.className = 'modal-save-btn' + (isSaved ? ' unsave' : '');
+}
+
+function toggleSaveWork() {
+  const id = state.currentWorkId;
+  if (state.saved[id]) {
+    delete state.saved[id];
+    showToast('저장이 취소되었습니다.');
+  } else {
+    const folder = document.getElementById('folder-select-modal').value;
+    state.saved[id] = { folderId: folder };
+    showToast(`〈${WORKS.find(w=>w.id===id).title}〉을(를) "${folder}"에 저장했습니다.`);
+  }
+  saveToStorage();
+  updateModalSaveBtn();
+  updateSavedBadge();
+  renderWorks();
+}
+
+function quickSave(id) {
+  if (state.saved[id]) {
+    delete state.saved[id];
+    showToast('저장이 취소되었습니다.');
+  } else {
+    const folder = state.folders[0];
+    state.saved[id] = { folderId: folder };
+    const w = WORKS.find(x => x.id === id);
+    showToast(`〈${w.title}〉을(를) "${folder}"에 저장했습니다.`);
+  }
+  saveToStorage();
+  updateSavedBadge();
+  renderWorks();
+}
+
+function createFolder() {
+  const name = document.getElementById('new-folder-name').value.trim();
+  if (!name) { showToast('폴더 이름을 입력해주세요.'); return; }
+  if (state.folders.includes(name)) { showToast('이미 존재하는 폴더 이름입니다.'); return; }
+  state.folders.push(name);
+  document.getElementById('new-folder-name').value = '';
+  saveToStorage();
+  updateFolderSelect();
+  showToast(`"${name}" 폴더가 생성되었습니다.`);
+}
+
+function saveMemo() {
+  const id = state.currentWorkId;
+  const text = document.getElementById('memo-area').value;
+  state.memos[id] = text;
+  saveToStorage();
+  showToast('메모가 저장되었습니다.');
+}
+
+// ══════════════════════════════════════════════════════════
+//  추천 작품
+// ══════════════════════════════════════════════════════════
+function renderRecommendations(w) {
+  const allKeywords = new Set(w.keywords);
+  const scored = WORKS
+    .filter(x => x.id !== w.id)
+    .map(x => {
+      let score = 0;
+      if (x.author === w.author) score += 10;
+      if (x.era === w.era)       score += 3;
+      if (x.genre === w.genre)   score += 2;
+      x.keywords.forEach(k => { if (allKeywords.has(k)) score += 2; });
+      x.sio.forEach(s => { if (w.sio.includes(s)) score += 1; });
+      return { ...x, score };
+    })
+    .sort((a,b) => b.score - a.score)
+    .slice(0, 6);
+
+  const sameAuthor = scored.filter(x => x.author === w.author).slice(0,3);
+  const other      = scored.filter(x => x.author !== w.author).slice(0,3);
+  const recs = [...sameAuthor, ...other].slice(0,6);
+
+  document.getElementById('m-recs').innerHTML = recs.map(r => {
+    const badge = r.author === w.author ? '같은 작가' : r.era === w.era ? '동시대' : '유사 키워드';
+    return `<div class="rec-card" onclick="openModal(${r.id})">
+      <div class="rec-badge">${badge}</div>
+      <div class="rec-title">〈${r.title}〉</div>
+      <div class="rec-author">${r.author}</div>
+    </div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════════════════════
+//  저장함 패널
+// ══════════════════════════════════════════════════════════
+function toggleSavedPanel() {
+  const panel = document.getElementById('saved-panel');
+  panel.classList.toggle('open');
+  if (panel.classList.contains('open')) renderSavedPanel();
+}
+
+function renderSavedPanel(query = '') {
+  const body = document.getElementById('saved-panel-body');
+  const savedIds = Object.keys(state.saved).map(Number);
+  if (!savedIds.length) {
+    body.innerHTML = `<div class="empty-saved">아직 저장된 작품이 없습니다.<br>작품 카드의 ☆ 저장 버튼을 눌러보세요.</div>`;
+    return;
+  }
+
+  const q = query.toLowerCase();
+  const byFolder = {};
+  state.folders.forEach(f => byFolder[f] = []);
+  byFolder['미분류'] = [];
+
+  savedIds.forEach(id => {
+    const w = WORKS.find(x => x.id === id);
+    if (!w) return;
+    const memo = state.memos[id] || '';
+    if (q && !w.title.toLowerCase().includes(q) && !w.author.toLowerCase().includes(q) && !memo.toLowerCase().includes(q)) return;
+    const folder = state.saved[id]?.folderId || '미분류';
+    (byFolder[folder] || byFolder['미분류']).push({ w, memo });
+  });
+
+  let html = '';
+  const allFolders = [...state.folders, '미분류'];
+  allFolders.forEach(folder => {
+    const items = byFolder[folder];
+    if (!items || !items.length) return;
+    html += `<div class="folder-block">
+      <div class="folder-label">
+        <span class="folder-icon">📂</span>${folder}
+        <span class="folder-count">${items.length}편</span>
+      </div>
+      ${items.map(({ w, memo }) => `
+        <div class="saved-item" onclick="openModal(${w.id});toggleSavedPanel()">
+          <div class="saved-item-info">
+            <div class="saved-item-title">〈${w.title}〉</div>
+            <div class="saved-item-author">${w.author} · ${w.era}</div>
+            ${memo ? `<div class="saved-item-memo">${memo}</div>` : ''}
+          </div>
+          <button class="saved-item-del" onclick="event.stopPropagation();removeSaved(${w.id})" title="저장 취소">✕</button>
+        </div>
+      `).join('')}
+    </div>`;
+  });
+
+  body.innerHTML = html || `<div class="empty-saved">검색 결과가 없습니다.</div>`;
+}
+
+function searchSaved(q) {
+  renderSavedPanel(q);
+}
+
+function removeSaved(id) {
+  delete state.saved[id];
+  saveToStorage();
+  updateSavedBadge();
+  renderWorks();
+  renderSavedPanel(document.querySelector('.saved-panel-search input').value);
+}
+
+function updateSavedBadge() {
+  const count = Object.keys(state.saved).length;
+  const badge = document.getElementById('saved-count-badge');
+  badge.textContent = count > 0 ? `(${count})` : '';
+}
+
+// ══════════════════════════════════════════════════════════
+//  기타 유틸
+// ══════════════════════════════════════════════════════════
+function showMainView() {
+  // 저장 패널 닫기
+  document.getElementById('saved-panel').classList.remove('open');
+}
+
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+// 키보드 닫기
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    closeModalDirect();
+    document.getElementById('saved-panel').classList.remove('open');
+  }
+});
+</script>
+</body>
+</html>
